@@ -2,9 +2,6 @@ import streamlit as st
 from ai_helper import ask_ai
 from history_helper import save_to_history, load_history
 
-st.write("测试公式：$x^2 - 3x + 2 = 0$")
-st.write("测试复杂公式：$\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$")
-
 st.set_page_config(page_title="高中数学 AI 助教", page_icon="📐")
 st.title("📐 高中数学 AI 助教 v3.0")
 
