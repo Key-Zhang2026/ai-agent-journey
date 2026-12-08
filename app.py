@@ -2,6 +2,9 @@ import streamlit as st
 from ai_helper import ask_ai
 from history_helper import save_to_history, load_history
 
+st.write("测试公式：$x^2 - 3x + 2 = 0$")
+st.write("测试复杂公式：$\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$")
+
 st.set_page_config(page_title="高中数学 AI 助教", page_icon="📐")
 st.title("📐 高中数学 AI 助教 v3.0")
 
@@ -46,7 +49,13 @@ if prompt := st.chat_input("请输入你的数学问题..."):
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    system_prompt = f"你现在是一个{style}。请用高中生能听懂的语言解答：{prompt}"
+        system_prompt = (
+        f"你现在是一个{style}。请用高中生能听懂的语言解答以下问题。\n"
+        f"【格式要求】：\n"
+        f"1. 所有的数学公式必须使用 LaTeX 格式（行内用 $...$，独立用 $$...$$）。\n"
+        f"2. 回答尽量简明扼要，分步骤列出，总字数不超过 300 字。\n"
+        f"问题：{prompt}"
+    )
     
     with st.chat_message("assistant"):
         with st.spinner("AI 正在思考..."):
