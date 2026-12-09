@@ -1,5 +1,5 @@
 import streamlit as st
-from ai_helper import ask_ai
+from ai_helper import ask_ai, ask_ai_with_history
 from history_helper import save_to_history, load_history
 
 st.set_page_config(page_title="高中数学 AI 助教", page_icon="📐")
@@ -41,26 +41,29 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
 
 # --- 聊天输入与回答 ---
+# --- 聊天输入与回答 ---
 if prompt := st.chat_input("请输入你的数学问题..."):
+    # 1. 把用户的新问题加入记忆（session_state.messages）
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
 
-        system_prompt = (
-        f"你现在是一个{style}。请用高中生能听懂的语言解答以下问题。\n"
-        f"【格式要求】：\n"
-        f"1. 所有的数学公式必须使用 LaTeX 格式（行内用 $...$，独立用 $$...$$）。\n"
-        f"2. 回答尽量简明扼要，分步骤列出，总字数不超过 300 字。\n"
-        f"问题：{prompt}"
-    )
-    
+    # 2. 构造要发给 AI 的完整列表
+    # 第一条永远是系统设定（System Prompt）
+    api_messages = [
+        {"role": "system", "content": f"你现在是一个{style}。所有的数学公式必须使用 LaTeX 格式输出。回答尽量简明扼要。"}
+    ]
+    # 把历史记忆里的对话，全部追加进去
+    for msg in st.session_state.messages:
+        api_messages.append({"role": msg["role"], "content": msg["content"]})
+
+    # 3. 调用新函数
     with st.chat_message("assistant"):
         with st.spinner("AI 正在思考..."):
-            answer = ask_ai(system_prompt)
+            answer = ask_ai_with_history(api_messages)
             st.markdown(answer)
             st.session_state.messages.append({"role": "assistant", "content": answer})
             
-            # 将回答存入 session_state，以便在下方生成“保存”按钮
             st.session_state.last_q = prompt
             st.session_state.last_a = answer
 
