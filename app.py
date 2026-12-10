@@ -13,6 +13,11 @@ with st.sidebar:
         ["耐心温柔的学姐", "严厉的高中特级教师", "幽默风趣的同学"]
     )
     
+    st.divider()
+    st.header("📁 上传题库")
+    # 添加文件上传组件，限制类型为 txt
+    uploaded_file = st.file_uploader("上传包含数学题的 .txt 文件", type=["txt"])
+    
     st.divider()  # 画一条分割线
     st.header("📁 历史记录")
     
@@ -75,3 +80,33 @@ if "last_q" in st.session_state:
         # 保存后清除，防止重复点击
         del st.session_state.last_q
         del st.session_state.last_a
+
+# --- 处理上传的文件 ---
+if uploaded_file is not None:
+    # 1. 读取文件内容并解码成普通文本
+    # 注意：Streamlit 读文件默认是字节流，需要用 decode("utf-8") 转成字符串
+    file_content = uploaded_file.read().decode("utf-8")
+    
+    st.info(f"成功读取文件：{uploaded_file.name}，共 {len(file_content)} 个字符。")
+    
+    with st.expander("点击查看文件内容"):
+        st.text(file_content)
+        
+    # 2. 构造发给 AI 的 Prompt（加入更严厉的格式约束）
+    # 2. 构造发给 AI 的 Prompt（加入更严厉的格式约束）
+    file_prompt = (
+        f"你是一个数学助教。请解答以下文件中的题目。\n"
+        f"【格式红线】：\n"
+        f"1. 所有的数学公式**必须**用 `$` 或 `$$` 包裹。例如：$x^2$ 或 $$x = \\frac{{-b \\pm \\sqrt{{b^2-4ac}}}}{{2a}}$$\n"
+        f"2. **禁止**使用 ```markdown 或 ```latex 代码块包裹整个公式，直接输出纯文本和公式。\n"
+        f"3. **禁止**输出任何与解题无关的寒暄。\n\n"
+        f"文件内容如下：\n{file_content}"
+    )
+    
+    # 3. 点击按钮时调用 AI 解析
+    if st.button("🚀 让 AI 解析这份题库"):
+        with st.spinner("AI 正在拼命解题中，请稍候..."):
+            # 调用无记忆版本的 ask_ai 即可，因为这是一次性处理
+            answer = ask_ai(file_prompt) 
+            st.success("解析完成！")
+            st.markdown(answer)
