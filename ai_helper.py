@@ -37,7 +37,8 @@ def ask_ai_with_history(messages_list):
     try:
         response = client.chat.completions.create(
             model="glm-4-flash",
-            messages=messages_list
+            messages=messages_list,
+            temperature=0.1  # 新增：调低温度，让输出更稳定、严谨
         )
         return response.choices[0].message.content
     except AuthenticationError:
