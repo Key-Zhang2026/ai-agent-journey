@@ -1,6 +1,6 @@
 import streamlit as st
 from ai_helper import ask_ai, ask_ai_with_history
-from history_helper import save_to_history, load_history
+from history_helper import save_to_history, load_history, export_history_to_markdown
 
 st.set_page_config(page_title="高中数学 AI 助教", page_icon="📐")
 st.title("📐 高中数学 AI 助教 v3.0")
@@ -31,6 +31,20 @@ with st.sidebar:
                 st.write(f"**问：** {item['question']}")
                 st.info(f"**答：** {item['answer']}")
                 st.write("---")
+
+        # --- 新增：下载错题本 ---
+    # 只有存在历史记录时，才显示下载按钮
+    if history:
+        # 1. 把历史记录变成 Markdown 文本
+        md_content = export_history_to_markdown()
+        
+        # 2. 用 Streamlit 的下载组件
+        st.download_button(
+            label="📥 下载错题本 (Markdown)",
+            data=md_content,
+            file_name="我的错题本.md",
+            mime="text/markdown"
+        )
 
     if st.button("清空当前对话"):
         st.session_state.messages = []

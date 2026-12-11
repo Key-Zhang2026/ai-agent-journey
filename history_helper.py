@@ -24,3 +24,21 @@ def load_history():
         return []
     with open(FILE_NAME, "r", encoding="utf-8") as f:
         return json.load(f)
+
+def export_history_to_markdown():
+    history = load_history()
+    if not history:
+        return "暂无历史记录。"
+    
+    # 开始排版
+    md_text = "# 📐 我的高中数学错题本\n\n"
+    md_text += "> 本文档由 AI 助教自动生成。\n\n"
+    
+    # 用 enumerate 循环，i 表示题号（从 1 开始）
+    for i, item in enumerate(history, 1):
+        md_text += f"## 题目 {i}\n"
+        md_text += f"**📝 提问：** {item['question']}\n\n"
+        md_text += f"**💡 解答：**\n{item['answer']}\n\n"
+        md_text += "---\n\n"  # 分割线
+        
+    return md_text
