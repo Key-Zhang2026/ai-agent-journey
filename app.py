@@ -69,8 +69,8 @@ if prompt := st.chat_input("请输入你的数学问题..."):
 
     # 2. 构造要发给 AI 的完整列表
     # 第一条永远是系统设定（System Prompt）
-    api_messages = [
-        {"role": "system", "content": f"你现在是一个{style}。所有的数学公式必须使用 LaTeX 格式输出。回答尽量简明扼要。"}
+    api_messages = [        
+        {"role": "system", "content": f"你现在是一个{style}。所有的数学公式必须使用 LaTeX 格式输出，但**【必须严格使用】美元符号包裹**：行内用 $...$，独立公式用 $$...$$。**严禁使用 \\( \\) 或 \\[ \\] 包裹公式**。回答尽量简明扼要。"}
     ]
     # 把历史记忆里的对话，全部追加进去
     for msg in st.session_state.messages:
@@ -80,6 +80,9 @@ if prompt := st.chat_input("请输入你的数学问题..."):
     with st.chat_message("assistant"):
         with st.spinner("AI 正在思考..."):
             answer = ask_ai_with_history(api_messages)
+            # 清洗公式符号：把 AI 可能输出的 \( \[ 强制换成 Streamlit 认识的 $ $$
+            answer = answer.replace("\\(", "$").replace("\\)", "$")
+            answer = answer.replace("\\[", "$$").replace("\\]", "$$")
             st.markdown(answer)
             st.session_state.messages.append({"role": "assistant", "content": answer})
             
@@ -121,6 +124,8 @@ if uploaded_file is not None:
     if st.button("🚀 让 AI 解析这份题库"):
         with st.spinner("AI 正在拼命解题中，请稍候..."):
             # 调用无记忆版本的 ask_ai 即可，因为这是一次性处理
-            answer = ask_ai(file_prompt) 
+            answer = ask_ai(file_prompt)
+            answer = answer.replace("\\(", "$").replace("\\)", "$")
+            answer = answer.replace("\\[", "$$").replace("\\]", "$$")
             st.success("解析完成！")
             st.markdown(answer)
