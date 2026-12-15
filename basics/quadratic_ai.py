@@ -16,7 +16,7 @@ def solve_quadratic(a, b, c):
     else:
         return []
 
-a, b, c = 1, -3, 2
+a, b, c = 1, 0, 1
 roots = solve_quadratic(a, b, c)
 
 prompt = f"方程 {a}x²+{b}x+{c}=0 的根是 {roots}。请用高中学生能听懂的语言，解释为什么是这个结果，并说明判别式 Δ 的作用。"
