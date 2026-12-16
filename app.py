@@ -54,6 +54,35 @@ with st.sidebar:
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+# --- 快捷题型按钮区 ---
+st.write("💡 **快捷提问（点一下即可发送）：**")
+
+row1_col1, row1_col2 = st.columns(2)
+row2_col1, row2_col2 = st.columns(2)
+row3_col1, row3_col2 = st.columns(2)
+
+if row1_col1.button("📐 解一元二次方程", use_container_width=True):
+    st.session_state.quick_prompt = "请用高中生能听懂的语言讲解一元二次方程的求根公式，并给一个具体例题。"
+    st.rerun()
+
+if row1_col2.button("📈 求函数最值", use_container_width=True):
+    st.session_state.quick_prompt = "请总结高中求二次函数最值的方法，并给一个例题。"
+    st.rerun()
+
+if row2_col1.button("🔄 判断奇偶函数", use_container_width=True):
+    st.session_state.quick_prompt = "请讲解如何判断函数的奇偶性，并举两个例子。"
+    st.rerun()
+
+if row2_col2.button("⚖️ 基本不等式", use_container_width=True):
+    st.session_state.quick_prompt = "请讲解基本不等式及其取等条件，并给一个例题。"
+    st.rerun()
+
+if row3_col1.button("📊 等差数列求和", use_container_width=True):
+    st.session_state.quick_prompt = "请讲解等差数列求和公式，并给一个例题。"
+    st.rerun()
+
+
+
 # 显示历史消息
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
@@ -61,32 +90,47 @@ for msg in st.session_state.messages:
 
 # --- 聊天输入与回答 ---
 # --- 聊天输入与回答 ---
-if prompt := st.chat_input("请输入你的数学问题..."):
-    # 1. 把用户的新问题加入记忆（session_state.messages）
-    st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
-        st.markdown(prompt)
+# --- 统一处理提问：快捷按钮或聊天输入框 ---
+user_prompt = None
 
-    # 2. 构造要发给 AI 的完整列表
-    # 第一条永远是系统设定（System Prompt）
-    api_messages = [        
-        {"role": "system", "content": f"你现在是一个{style}。所有的数学公式必须使用 LaTeX 格式输出，但**【必须严格使用】美元符号包裹**：行内用 $...$，独立公式用 $$...$$。**严禁使用 \\( \\) 或 \\[ \\] 包裹公式**。回答尽量简明扼要。"}
+# 1. 先检查“快捷按钮便签”里有没有问题
+if "quick_prompt" in st.session_state:
+    user_prompt = st.session_state.pop("quick_prompt")
+
+# 2. 再检查底部聊天输入框
+chat_prompt = st.chat_input("请输入你的数学问题...")
+if chat_prompt:
+    user_prompt = chat_prompt
+
+# 3. 只要拿到了问题，就走统一的对话流程
+if user_prompt:
+    st.session_state.messages.append({"role": "user", "content": user_prompt})
+    with st.chat_message("user"):
+        st.markdown(user_prompt)
+
+    api_messages = [
+        {
+            "role": "system",
+            "content": (
+                f"你现在是一个{style}。"
+                "所有的数学公式必须使用 LaTeX 格式输出，行内用 $...$，独立公式用 $$...$$。"
+                "严禁使用 \\( \\) 或 \\[ \\] 包裹公式。回答尽量简明扼要。"
+            ),
+        }
     ]
-    # 把历史记忆里的对话，全部追加进去
     for msg in st.session_state.messages:
         api_messages.append({"role": msg["role"], "content": msg["content"]})
 
-    # 3. 调用新函数
     with st.chat_message("assistant"):
         with st.spinner("AI 正在思考..."):
             answer = ask_ai_with_history(api_messages)
-            # 清洗公式符号：把 AI 可能输出的 \( \[ 强制换成 Streamlit 认识的 $ $$
+            # 清洗公式分隔符，兼容手机和电脑端
             answer = answer.replace("\\(", "$").replace("\\)", "$")
             answer = answer.replace("\\[", "$$").replace("\\]", "$$")
             st.markdown(answer)
+
             st.session_state.messages.append({"role": "assistant", "content": answer})
-            
-            st.session_state.last_q = prompt
+            st.session_state.last_q = user_prompt
             st.session_state.last_a = answer
 
 # --- 保存按钮（只有提问后才显示） ---
